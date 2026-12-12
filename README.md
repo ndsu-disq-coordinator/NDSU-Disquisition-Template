@@ -19,6 +19,8 @@ latexmk -lualatex -interaction=nonstopmode -halt-on-error main.tex
 
 ## Current review status
 
+PDFs built with this class identify the template in the PDF Creator field and in XMP CreatorTool. For automated detection, match the exact prefix `LuaLaTeX with ndsudisq/` and read the class version after the slash. Earlier releases wrote `LuaLaTeX with ndsudisq` without a version.
+
 The October 14 revision restores the earlier approval-page appearance and rendered indentation of bulleted/numbered body-list markers while retaining the other supplied source repairs. It preserves co-chair identification, aligned final fields and explicit overflow checks. The full manual review remains pending; a successful build does not establish formatting or accessibility compliance.
 
 For GitHub, extract the ZIP and put its contents at the repository root. No parent-directory files are required. The supplied archive includes no license file; this repackaging does not add licensing terms.

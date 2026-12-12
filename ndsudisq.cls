@@ -6,8 +6,8 @@
 
 % --- Class identity and version ---
 \NeedsTeXFormat{LaTeX2e}[2026-06-01]
-\newcommand{\ndsudisqversion}{v0.6.8-chapter-references-review}
-\newcommand{\ndsudisqdate}{2026/10/22}
+\newcommand{\ndsudisqversion}{v0.6.12-metadata-signature}
+\newcommand{\ndsudisqdate}{2026/12/11}
 \newcommand{\ndsudisqdesc}{NDSU disquisition class}
 \ProvidesClass{ndsudisq}[\ndsudisqdate\space \ndsudisqdesc\space (\ndsudisqversion)]
 
@@ -475,46 +475,42 @@
 \setlength{\@fpsep}{\ndsuFloatFloatSkip}
 \setlength{\@fpbot}{0pt plus 1fil}
 
-% Remove the residual leading baseline from tables placed on float-only pages.
-% This correction applies only when the first float on the page is a table.
-\newskip\ndsuTableFloatPageTopCorrection
-
-\AtBeginDocument{%
-    \begingroup
-        \singlespacing
-        \global\ndsuTableFloatPageTopCorrection=.75\baselineskip
-    \endgroup
+% Mark the setspace entry skip on table captions. At placement time only the
+% first object on a page can lose that skip. Keep all tagging nodes in place.
+\newattribute\ndsu@tableCaptionEntry
+\directlua{
+  local attr = \the\allocationnumber
+  local glue = node.id("glue")
+  local vlist, hlist, rule = node.id("vlist"), node.id("hlist"), node.id("rule")
+  local function initialSkip(head)
+    for n in node.traverse(head) do
+      if n.id == glue and node.has_attribute(n, attr) == 1 then
+        return n.width
+      elseif n.id == vlist then
+        local skip = initialSkip(n.head)
+        if skip then return skip end
+        if n.height + n.depth > 0 then return 0 end
+      elseif n.id == hlist or (n.id == rule and n.height + n.depth > 0) then
+        return 0
+      end
+    end
+  end
+  function ndsuTableTopSkip(box)
+    return initialSkip(tex.box[box].head) or 0
+  end
 }
-
-\newif\ifndsu@floatpagefirst
-
-% Mark the first float while LaTeX assembles a float-only page.
-\patchcmd{\@vtryfc}
-    {\global\setbox\@outputbox\vbox{}}
-    {\global\setbox\@outputbox\vbox{}%
-        \global\ndsu@floatpagefirsttrue}
-    {}
-  {\ClassWarningNoLine{ndsudisq}
-    {Could not install float-page first-float tracker}}
-
-% Pull the first float upward only when that float is a table.
-\patchcmd{\@wtryfc}
-    {\unvbox\@outputbox\vskip\@fpsep\box #1}
-    {\unvbox\@outputbox
-    \ifndsu@floatpagefirst
-        \global\ndsu@floatpagefirstfalse
-        \@tempcnta\count#1\relax
-        \divide\@tempcnta\@xxxii
-        \multiply\@tempcnta\@xxxii
-        \ifnum\@tempcnta=64\relax
-            \vskip-\ndsuTableFloatPageTopCorrection
-        \fi
-    \fi
-    \vskip\@fpsep
-    \box #1}
-    {}
-    {\ClassWarningNoLine{ndsudisq}
-        {Could not install table float-page top correction}}
+% Use the kernel's own collector after the first box, including for mixed
+% stacks. The negative skip moves both the float and following prose together.
+\def\ndsu@firsttopfloat#1{%
+  \setbox\@tempboxa\vbox{\vskip-\directlua{tex.sprint(ndsuTableTopSkip(\number#1))}sp}%
+  \let\@elt\@comflelt\@elt#1}
+\patchcmd{\@cflt}{\let\@elt\@comflelt}{\let\@elt\ndsu@firsttopfloat}
+  {}{\ClassWarningNoLine{ndsudisq}{Could not install table top spacing on text pages}}
+\def\ndsu@firstpagefloat#1{%
+  \global\setbox\@outputbox\vbox{\vskip-\directlua{tex.sprint(ndsuTableTopSkip(\number#1))}sp}%
+  \let\@elt\@wtryfc\@elt#1}
+\patchcmd{\@vtryfc}{\let\@elt\@wtryfc}{\let\@elt\ndsu@firstpagefloat}
+  {}{\ClassWarningNoLine{ndsudisq}{Could not install table top spacing on float pages}}
 
 % Displayed math: one 12-point blank line above and below every display.
 \newlength{\ndsuEquationPadding}
@@ -606,6 +602,8 @@
 \fi
 
 \RequirePackage{bookmark}
+% Include every native heading level in PDF navigation independently of the printed TOC.
+\bookmarksetup{depth=5}
 \newcommand{\ndsu@bookmarktrace}[1]{%
   \ifndsu@debugbookmarks
     \typeout{NDSU TRACE #1}%
@@ -673,7 +671,8 @@
     pdfauthor={\ndsuauthor},%
     pdfsubject={\ndsusubject},%
     pdfkeywords={\ndsukeywords},%
-    pdfcreator={LuaLaTeX with ndsudisq},%
+    % Keep the prefix stable for PDF checkers. Hyperref also writes xmp:CreatorTool.
+    pdfcreator={LuaLaTeX with ndsudisq/\ndsudisqversion},%
     pdfproducer={LuaLaTeX}%
   }%
 }
@@ -907,7 +906,11 @@
 \long\def\ndsu@makeleftcaption#1#2{%
  \UseHookWithArguments{cmd/@makecaption/before}{2}{#1}{#2}%
  \begingroup
-  \singlespacing\normalfont\normalsize\upshape\raggedright
+  \ifdefstring{\@captype}{table}
+    {\setstretch{\setspace@singlespace}%
+     {\ndsu@tableCaptionEntry=1\relax\vskip\baselineskip}}
+    {\singlespacing}%
+  \normalfont\normalsize\upshape\raggedright
   \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
   \UseTaggingSocket{caption/begin}{\@current@float@struct}%
   \ifcaption@star\else\UseTaggingSocket{recordtarget}\fi%
@@ -1302,10 +1305,10 @@
   \fi
   \edef\@tocrmarg{\the\ndsu@tocrightmargin}%
 }
-\newcommand{\ndsu@dottedfloatline}[2]{\@dottedtocline{1}{0pt}{0.5in}{\normalfont #1}{\normalfont #2}}
-\newcommand{\ndsu@dottedtableline}[2]{\@dottedtocline{1}{0pt}{0.5in}{\normalfont #1}{\normalfont #2}}
-\newcommand{\ndsu@dottedequationline}[2]{\@dottedtocline{1}{0pt}{0.5in}{\normalfont #1}{\normalfont #2}}
-\newcommand{\ndsu@dottedschemaline}[2]{\@dottedtocline{1}{0pt}{0.5in}{\normalfont #1}{\normalfont #2}}
+\newcommand{\ndsu@dottedfloatline}[2]{\ndsu@dottedtoclinehangwrap{1}{0pt}{0.5in}{#1}{#2}}
+\newcommand{\ndsu@dottedtableline}[2]{\ndsu@dottedtoclinehangwrap{1}{0pt}{0.5in}{#1}{#2}}
+\newcommand{\ndsu@dottedequationline}[2]{\ndsu@dottedtoclinehangwrap{1}{0pt}{0.5in}{#1}{#2}}
+\newcommand{\ndsu@dottedschemaline}[2]{\ndsu@dottedtoclinehangwrap{1}{0pt}{0.5in}{#1}{#2}}
 
 
 \providecommand{\ndsu@tocfile}{}
