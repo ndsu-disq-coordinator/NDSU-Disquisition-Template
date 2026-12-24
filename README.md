@@ -7,7 +7,11 @@
 3. Replace the guide's placeholder metadata and content. The example uses `[draft]`; switch to `[final]` after completing the required fields.
 4. Compile until references and generated lists settle, then review the PDF.
 
-The repaired source requires LaTeX 2026-06-01 or newer and its declared packages. Times New Roman is required by default; fonts are not bundled. Overleaf compatibility depends on the selected environment and has not been verified here.
+The template requires LaTeX 2026-06-01 or newer and its declared packages. The default font is Times New Roman. Fonts are not bundled. Overleaf compatibility depends on the selected environment and has not been verified here.
+
+### Upgrading to v0.6.20
+
+This release supports tagged headings and lists with both the June and November 2026 LaTeX formats. If the November update produces an unknown `number-title-sep` or `title-format` key or a missing `\endcsname` at a list, replace `ndsudisq.cls` beside `main.tex` with the copy from this release. Keep your document files and leave tagging enabled. Rebuild from scratch with LuaLaTeX and Biber, then check page breaks if you are upgrading from an earlier release.
 
 Use `./build.ps1` in PowerShell with LuaLaTeX and Biber on PATH, or:
 

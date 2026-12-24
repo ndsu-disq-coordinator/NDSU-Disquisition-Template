@@ -2,12 +2,11 @@
 % NDSU disquisition class.
 % This file controls document structure and formatting.
 % Most users should edit main.tex and the content files rather than this class file.
-% LAST PATCH 2026/10/14: restore approval appearance and body-list marker alignment
 
 % --- Class identity and version ---
 \NeedsTeXFormat{LaTeX2e}[2026-06-01]
-\newcommand{\ndsudisqversion}{v0.6.12-metadata-signature}
-\newcommand{\ndsudisqdate}{2026/12/11}
+\newcommand{\ndsudisqversion}{v0.6.20-latex-compatibility}
+\newcommand{\ndsudisqdate}{2026/12/24}
 \newcommand{\ndsudisqdesc}{NDSU disquisition class}
 \ProvidesClass{ndsudisq}[\ndsudisqdate\space \ndsudisqdesc\space (\ndsudisqversion)]
 
@@ -78,7 +77,7 @@
 \RequirePackage[margin=1in]{geometry}
 \RequirePackage{setspace}
 \RequirePackage{ragged2e}
-\RequirePackage{microtype}
+\RequirePackage[expansion=false]{microtype}
 \RequirePackage{lua-widow-control}
     \lwcsetup{draft=false,
       balanced,
@@ -127,6 +126,10 @@
 \RequirePackage{listings}
 \RequirePackage{needspace}
 \RequirePackage[bottom]{footmisc}
+% The tagged footnote formatter uses -\maxdimen for an inline, natural-width
+% mark. Zero would put the superscript outside the left text margin.
+\setlength{\footnotemargin}{-\maxdimen}
+\AddToHook{fntext/para}{\setlength{\parindent}{0pt}}
 
 \makeatletter
 
@@ -204,17 +207,118 @@
 \addtolength{\ndsuEnumerateLeftMargin}{\ndsuEnumerateLabelSep}
 
 \newcommand{\ndsu@installlistformatting}{%
-  \setlist[itemize,1]{%
-    labelwidth=\ndsuItemizeLabelWidth,%
-    labelsep=\ndsuItemizeLabelSep,%
-    leftmargin=\ndsuItemizeLeftMargin,%
-    itemindent=0pt,%
-    align=right,%
-    topsep=\ndsuListTopSep,%
-    partopsep=\ndsuListPartopSep,%
-    itemsep=\ndsuListItemSep,%
-    parsep=\ndsuListParseSep,%
-    % parskip is controlled by para-vspace and list wrappers.
+  % Use native spacing keys with tagged lists. The November 2026
+  % topsep and partopsep meta keys cannot take our skip registers.
+  \@ifpackageloaded{latex-lab-enumitem}{%
+    \setlist[itemize,1]{%
+      label-width=\ndsuItemizeLabelWidth,%
+      label-sep=\ndsuItemizeLabelSep,%
+      left-margin=\ndsuItemizeLeftMargin,%
+      item-indent=0pt,%
+      label-align=right,%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=\ndsuListPartopSep,%
+      end-vspace=0pt,%
+      end-extra-vspace=0pt,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=\ndsuListParseSep%
+    }%
+    \setlist[enumerate,1]{%
+      label-width=\ndsuEnumerateLabelWidth,%
+      label-sep=\ndsuEnumerateLabelSep,%
+      left-margin=\ndsuEnumerateLeftMargin,%
+      item-indent=0pt,%
+      label-align=right,%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=\ndsuListPartopSep,%
+      end-vspace=0pt,%
+      end-extra-vspace=0pt,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=\ndsuListParseSep%
+    }%
+    \setlist[description,1]{%
+      left-margin=\ndsuListLeftMargin,%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=\ndsuListPartopSep,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=\ndsuListParseSep%
+    }%
+    \setlist[itemize,2]{%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=0pt,%
+      end-vspace=0pt,%
+      end-extra-vspace=0pt,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=0pt%
+    }%
+    \setlist[enumerate,2]{%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=0pt,%
+      end-vspace=0pt,%
+      end-extra-vspace=0pt,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=0pt%
+    }%
+    \setlist[description,2]{%
+      begin-vspace=\ndsuListTopSep,%
+      begin-extra-vspace=0pt,%
+      item-vspace=\ndsuListItemSep,%
+      para-vspace=0pt%
+    }%
+  }{%
+    \setlist[itemize,1]{%
+      labelwidth=\ndsuItemizeLabelWidth,%
+      labelsep=\ndsuItemizeLabelSep,%
+      leftmargin=\ndsuItemizeLeftMargin,%
+      itemindent=0pt,%
+      align=right,%
+      topsep=\ndsuListTopSep,%
+      partopsep=\ndsuListPartopSep,%
+      itemsep=\ndsuListItemSep,%
+      parsep=\ndsuListParseSep,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
+    \setlist[enumerate,1]{%
+      labelwidth=\ndsuEnumerateLabelWidth,%
+      labelsep=\ndsuEnumerateLabelSep,%
+      leftmargin=\ndsuEnumerateLeftMargin,%
+      itemindent=0pt,%
+      align=right,%
+      topsep=\ndsuListTopSep,%
+      partopsep=\ndsuListPartopSep,%
+      itemsep=\ndsuListItemSep,%
+      parsep=\ndsuListParseSep,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
+    \setlist[description,1]{%
+      leftmargin=\ndsuListLeftMargin,%
+      topsep=\ndsuListTopSep,%
+      partopsep=\ndsuListPartopSep,%
+      itemsep=\ndsuListItemSep,%
+      parsep=\ndsuListParseSep,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
+    \setlist[itemize,2]{%
+      topsep=\ndsuListTopSep,%
+      partopsep=0pt,%
+      itemsep=\ndsuListItemSep,%
+      parsep=0pt,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
+    \setlist[enumerate,2]{%
+      topsep=\ndsuListTopSep,%
+      partopsep=0pt,%
+      itemsep=\ndsuListItemSep,%
+      parsep=0pt,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
+    \setlist[description,2]{%
+      topsep=\ndsuListTopSep,%
+      partopsep=0pt,%
+      itemsep=\ndsuListItemSep,%
+      parsep=0pt,%
+      % parskip is controlled by para-vspace and list wrappers.
+    }%
   }%
   \let\ndsu@original@itemize\itemize
   \let\ndsu@original@enditemize\enditemize
@@ -245,34 +349,6 @@
      \ndsu@original@enditemize
 }%
 
-    \@ifpackageloaded{latex-lab-enumitem}{%
-        \setlist[enumerate,1]{%
-        label-width=\ndsuEnumerateLabelWidth,%
-        label-sep=\ndsuEnumerateLabelSep,%
-        left-margin=\ndsuEnumerateLeftMargin,%
-        item-indent=0pt,%
-        label-align=right,%
-        begin-vspace=\ndsuListTopSep,%
-        begin-extra-vspace=\ndsuListPartopSep,%
-        end-vspace=0pt,%
-        end-extra-vspace=0pt,%
-        item-vspace=\ndsuListItemSep,%
-        para-vspace=\ndsuListParseSep%
-    }%
-}{%
-  \setlist[enumerate,1]{%
-    labelwidth=\ndsuEnumerateLabelWidth,%
-    labelsep=\ndsuEnumerateLabelSep,%
-    leftmargin=\ndsuEnumerateLeftMargin,%
-    itemindent=0pt,%
-    align=right,%
-    topsep=\ndsuListTopSep,%
-    partopsep=\ndsuListPartopSep,%
-    itemsep=\ndsuListItemSep,%
-    parsep=\ndsuListParseSep,%
-    % parskip is controlled by para-vspace and list wrappers.
-  }%
-}%
   \let\ndsu@original@enumerate\enumerate
   \let\ndsu@original@endenumerate\endenumerate
 
@@ -301,49 +377,8 @@
 }{%
      \ndsu@original@endenumerate
 }%
-
-  \setlist[description,1]{%
-    leftmargin=\ndsuListLeftMargin,%
-    topsep=\ndsuListTopSep,%
-    partopsep=\ndsuListPartopSep,%
-    itemsep=\ndsuListItemSep,%
-    parsep=\ndsuListParseSep,%
-    % parskip is controlled by para-vspace and list wrappers.
-  }%
-  \setlist[itemize,2]{%
-    topsep=\ndsuListTopSep,%
-    partopsep=0pt,%
-    itemsep=\ndsuListItemSep,%
-    parsep=0pt,%
-    % parskip is controlled by para-vspace and list wrappers.
-  }%
-  \setlist[enumerate,2]{%
-    topsep=\ndsuListTopSep,%
-    partopsep=0pt,%
-    itemsep=\ndsuListItemSep,%
-    parsep=0pt,%
-    % parskip is controlled by para-vspace and list wrappers.
-  }%
-  \setlist[description,2]{%
-    topsep=\ndsuListTopSep,%
-    partopsep=0pt,%
-    itemsep=\ndsuListItemSep,%
-    parsep=0pt,%
-    % parskip is controlled by para-vspace and list wrappers.
-  }%
 }
-% Native tagged lists already preserve baseline glue. Their topsep alias
-% sets only begin-vspace, so explicitly clear the independent exit spacing.
-% Ordinary enumitem retains its existing symmetric topsep behavior.
-\newcommand{\ndsu@installlistboundaryspacing}{%
-  \@ifpackageloaded{latex-lab-enumitem}{%
-    \setlist*[itemize,1]{end-vspace=0pt,end-extra-vspace=0pt}%
-    \setlist*[itemize,2]{end-vspace=0pt,end-extra-vspace=0pt}%
-    \setlist*[enumerate,1]{end-vspace=0pt,end-extra-vspace=0pt}%
-    \setlist*[enumerate,2]{end-vspace=0pt,end-extra-vspace=0pt}%
-  }{}%
-}
-\AtBeginDocument{\ndsu@installlistformatting\ndsu@installlistboundaryspacing}
+\AtBeginDocument{\ndsu@installlistformatting}
 
 % Maintainable non-text spacing controls.
 % Maintainers should tune these named lengths instead of adding manual \vspace
@@ -358,7 +393,7 @@
 }
 \setlength{\ndsuFloatFloatSkip}{0pt}
 \newlength{\ndsuFigureCaptionSkip}
-\setlength{\ndsuFigureCaptionSkip}{0pt}
+\setlength{\ndsuFigureCaptionSkip}{6pt}
 \newlength{\ndsuFigureBottomReserve}
 \setlength{\ndsuFigureBottomReserve}{0pt}
 \newlength{\ndsuTableCaptionSkip}
@@ -426,6 +461,10 @@
         % insertion skip at zero avoids doubling it for figures placed in text.
         \ndsu@currentFloatBelowSkip=\intextsep
     \fi
+  % Apply the figure's prose-to-object spacing only at in-text placement.
+  \ifnum\@currtype=\numexpr\@xxxii*\ftype@listing\relax
+    \ndsu@currentFloatAboveSkip=\ndsuFigureAboveTextSkip
+  \fi
   \ifnum\@currtype=64
     \ifndsu@thisTableConsecutive
       % The preceding table already supplied the one required inter-table gap.
@@ -539,6 +578,8 @@
   {}
 
 \setlength{\footskip}{0.25in}
+% Count the full depth of the final line when fitting it above the bottom margin.
+\setlength{\maxdepth}{0pt}
 \newcommand{\ndsu@pagenumberfont}{\normalfont\normalsize}
 \newcommand{\ndsu@pagenumber}{\ndsu@pagenumberfont\thepage}
 \def\ps@plain{%
@@ -806,15 +847,27 @@
 \IfInstanceExistsTF {heading}{chapter} {} {
   \ClassError{ndsudisq}{Native tagged heading templates are unavailable}{Use LuaLaTeX with LaTeX 2026-06-01 or newer and DocumentMetadata tagging=on.}
 }
-\DeclareInstance{headformat}{ndsu-chapter}{hang}{heading-indent=0pt,number-title-sep=0pt,title-format=\MakeUppercase{#1}}
+% Leave after-penalty-vspace at the format default. A literal 0pt adds
+% a top skip to November headings that begin a page.
+% The November heading template formats the title in heading/display.
+% The number formats already supply the space before the title.
+\IfFormatAtLeastTF{2026-11-01}{
+ \DeclareInstance{headformat}{ndsu-chapter}{hang}{heading-indent=0pt,separator-b={}}
+ \DeclareInstance{headformat}{ndsu-subheading}{hang}{heading-indent=0pt,separator-b={}}
+}{
+ \DeclareInstance{headformat}{ndsu-chapter}{hang}{heading-indent=0pt,number-title-sep=0pt,title-format=\MakeUppercase{#1}}
+ \DeclareInstance{headformat}{ndsu-subheading}{hang}{heading-indent=0pt,number-title-sep=0pt}
+}
 \DeclareInstance{heading}{chapter}{display}{name=chapter,level=0,placement=top,
- after-penalty-vspace=0pt,after-vspace=0pt,para-indent=true,
+ after-vspace=0pt,para-indent=true,
  number-format=\ndsu@chapterlabel,heading-decls=\normalfont\normalsize\bfseries\centering,
  headformat-instance=ndsu-chapter,mark-cmd=\chaptermark{#1}}
-\DeclareInstance{headformat}{ndsu-subheading}{hang}{heading-indent=0pt,number-title-sep=0pt}
+\IfFormatAtLeastTF{2026-11-01}{
+ \EditInstance{heading}{chapter}{title-format=\MakeUppercase{#1}\par}
+}{}
 \cs_new_protected:Npn \ndsu_subheading:nnnn #1#2#3#4 {
  \DeclareInstance{heading}{#1}{display}{name=#1,level=#2,parent-name=#3,
-  before-vspace=0pt,after-vspace=0pt,after-penalty-vspace=0pt,para-indent=true,
+  before-vspace=0pt,after-vspace=0pt,para-indent=true,
   number-format=\theheading.\space,heading-decls=\normalfont\normalsize #4,
   headformat-instance=ndsu-subheading}
 }
@@ -909,7 +962,14 @@
   \ifdefstring{\@captype}{table}
     {\setstretch{\setspace@singlespace}%
      {\ndsu@tableCaptionEntry=1\relax\vskip\baselineskip}}
-    {\singlespacing}%
+    {\ifdefstring{\@captype}{figure}
+       {\setstretch{\setspace@singlespace}%
+        % Measure from the preceding graphic box, independent of its depth.
+        \ifdim\prevdepth>-\@m\p@\relax
+          \vskip\ndsuFigureCaptionSkip
+        \fi
+        \nointerlineskip}
+       {\singlespacing}}%
   \normalfont\normalsize\upshape\raggedright
   \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
   \UseTaggingSocket{caption/begin}{\@current@float@struct}%
@@ -938,7 +998,7 @@
   font=normalsize,%
   labelfont=bf,%
   textfont=normalfont,%
-  skip=\ndsuFigureCaptionSkip%
+  skip=0pt%
 }
 
 % Default placement for ordinary LaTeX floats.
@@ -994,10 +1054,13 @@
 \newcommand{\ndsunoteprefix}{Note:}
 \newcommand{\ndsunoteprefixstyle}[1]{\renewcommand{\ndsunoteprefix}{#1}}
 \NewDocumentCommand{\ndsunote}{ O{\ndsuFigureNoteSkip} m }{%
+  \ndsu@leftnote{#1}{\singlespacing}{#2}%
+}
+\newcommand{\ndsu@leftnote}[3]{%
   \par\vspace{#1}%
   \begingroup
-    \singlespacing\normalfont\normalsize\upshape\raggedright%
-    \noindent\textbf{\ndsunoteprefix}~#2\par%
+    #2\normalfont\normalsize\upshape\raggedright%
+    \noindent\textbf{\ndsunoteprefix}~#3\par%
   \endgroup
   \vspace{\ndsuNoteAfterSkip}%
 }
@@ -1747,7 +1810,13 @@
 }
 \newcommand{\ndsu@approvalrule}[2]{%
   \par\nointerlineskip
-  \hbox to \linewidth{\hfil\ndsuartifactcontent{\rule{#1}{#2}}\hfil}%
+  % Newer LaTeX tags nonzero-width rules as artifacts itself. Wrapping
+  % one twice can reopen marked content directly under Document.
+  \hbox to \linewidth{\hfil
+    \IfSocketExistsTF{tagsupport/rule}
+      {\rule{#1}{#2}}%
+      {\ndsuartifactcontent{\rule{#1}{#2}}}%
+    \hfil}%
 }
 \newcommand{\ndsu@approvalsmallfont}{%
   \fontsize{\dimexpr\ndsu@paragraphsize-2pt\relax}{\ndsu@paragraphsize}\selectfont
@@ -1963,15 +2032,10 @@
   }%
 }
 
-\newlength{\ndsu@loeafterheaderskip}
-\setlength{\ndsu@loeafterheaderskip}{4pt}
 \newcommand{\ndsu@listheaderlabel}[1]{\normalfont\underline{#1}}
 \newcommand{\ndsu@listheader}[2]{%
-  \noindent\ndsu@listheaderlabel{#1}\hfill\ndsu@listheaderlabel{#2}\par\vspace{0.2cm}%
-}
-\newcommand{\ndsu@equationlistheader}{%
-  \ndsu@listheader{Equation}{Page}%
-  \vspace{\ndsu@loeafterheaderskip}%
+  \noindent\ndsu@listheaderlabel{#1}\hfill\ndsu@listheaderlabel{#2}\par
+  \vspace{\ndsuGeneratedListEntrySkip}%
 }
 % Empty list suppression uses settled previous-pass counts. Rerun when counts change.
 \newcommand{\ndsu@setlistcount}[2]{\expandafter\gdef\csname ndsu@previous@#1\endcsname{#2}}
@@ -2186,7 +2250,7 @@
 \newcommand{\ndsu@placecodebox}{%
   \ifdim\dimexpr\ht\ndsu@codebox+\dp\ndsu@codebox\relax>\textheight
     \Needspace{6\baselineskip}% Truly long listings may span pages.
-    \addvspace{\ndsu@codebeforeskip}%
+    \addvspace{\ndsuFigureAboveTextSkip}%
     \unvbox\ndsu@codebox
     \par\addvspace{\ndsu@codeafterskip}%
   \else
@@ -2233,7 +2297,9 @@
   }\FV@bgcoloroverlap\baselineskip\z@\lineskip\z@
 }
 
-\newcommand{\ndsucodenote}[1]{\ndsunote{#1}}
+% Use single leading without the extra entry baseline after the code frame.
+\newcommand{\ndsucodenote}[1]{%
+  \ndsu@leftnote{\ndsuFigureNoteSkip}{\setstretch{\setspace@singlespace}}{#1}}
 
 % Apply the default chapter-based float/list counter policy after all counters
 % have been defined. Preamble calls such as \usecontinuouscaptions can still
